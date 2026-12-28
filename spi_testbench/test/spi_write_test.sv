@@ -2,13 +2,13 @@
 // Start Date: 8 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: simple write test on a given address 
+//
+// Description: simple write test on a given address
 //----------------------------------------------------------
 
 class spi_write_test extends spi_base_test;
-     
-  `uvm_component_utils(spi_write_test);
+
+  `uvm_component_utils(spi_write_test)
 
   spi_write_seq write_seq_h;
   spi_slave_seq slave_seq_h;
@@ -21,31 +21,32 @@ endclass:spi_write_test
   // constructor
   function spi_write_test::new(string name = "spi_write_test", uvm_component parent);
     super.new(name, parent);
-  endfunction
+  endfunction : new
 
   // build phase
   function void spi_write_test::build_phase(uvm_phase phase);
     super.build_phase(phase);
-  endfunction
+  endfunction : build_phase
 
   // run phase
   task spi_write_test::run_phase(uvm_phase phase);
-    phase.raise_objection(this);
- 
+    super.run_phase(phase);
+    phase.raise_objection(this, "spi_write_test sequence active");
+
     write_seq_h = spi_write_seq::type_id::create("write_seq_h");
     slave_seq_h = spi_slave_seq::type_id::create("slave_seq_h");
-    
+
     fork
       // master write seq
       begin
-        write_seq_h.address = 'h12;
-        write_seq_h.data = 'h55;
+        write_seq_h.address = 7'h12;
+        write_seq_h.data    = 8'h55;
         write_seq_h.start(env.spi_master.seqr_h);
       end
       // slave reactive seq
       slave_seq_h.start(env.spi_slave.seqr_h);
     join_any
 
-    phase.drop_objection(this);
-  endtask
+    phase.drop_objection(this, "spi_write_test sequence complete");
+  endtask : run_phase
 

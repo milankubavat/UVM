@@ -2,9 +2,9 @@
 // Start Date: 10 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
+//
 // Description: ahb slave base and reactive sequence
-//              implementation 
+//              implementation
 //----------------------------------------------------------
 
 class ahb_slave_base_seq extends uvm_sequence #(ahb_slave_xtn);
@@ -26,7 +26,7 @@ endclass: ahb_slave_seq
 
 function ahb_slave_seq::new(string name = "ahb_slave_seq");
     super.new(name);
-endfunction
+endfunction : new
 
 task ahb_slave_seq::body();
   req = ahb_slave_xtn::type_id::create("req");
@@ -34,4 +34,4 @@ task ahb_slave_seq::body();
     start_item(req);
     finish_item(req);
   end
-endtask
+endtask : body

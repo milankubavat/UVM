@@ -1,0 +1,42 @@
+{
+  "auto_discover": false,
+  "default_target": "dv:spi",
+  "targets": {
+    "dv:clock_reset": {
+      "kind": "dv",
+      "top": "ClockResetGenerator",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["ClockResetVIP/ClockReset.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
+    },
+    "dv:ahb_lite": {
+      "kind": "dv",
+      "top": "top",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["ahb_lite_tesetbench/sim/ahb_svpp.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
+    },
+    "dv:spi": {
+      "kind": "dv",
+      "top": "top",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["spi_testbench/sim/spi_svpp.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
+    },
+    "dv:register_layer": {
+      "kind": "dv",
+      "top": "top",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["register_layer/reg_svpp.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
+    }
+  }
+}

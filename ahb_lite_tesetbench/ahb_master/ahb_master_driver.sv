@@ -2,8 +2,8 @@
 // Start Date: 10 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: ahb master driving logic 
+//
+// Description: ahb master driving logic
 //----------------------------------------------------------
 
 class ahb_master_driver extends uvm_driver#(ahb_master_xtn);
@@ -22,19 +22,20 @@ endclass: ahb_master_driver
 
 function ahb_master_driver::new(string name = "ahb_master_driver", uvm_component parent);
   super.new(name, parent);
-endfunction
+endfunction : new
 
 function void ahb_master_driver::build_phase(uvm_phase phase);
-  // fatal error if cfg not found in config db
-  if(!uvm_config_db#(ahb_master_cfg)::get(this, "", "ahb_master_cfg", cfg)) begin
-     `uvm_fatal(get_full_name(), "Cannot get cfg from configuration database!")
-  end
   super.build_phase(phase);
-endfunction
+  // fatal error if cfg not found in config db
+  if (!uvm_config_db#(ahb_master_cfg)::get(this, "", AHB_MASTER_CFG_KEY, cfg)) begin
+    `uvm_fatal(get_full_name(), "Cannot get cfg from configuration database!")
+  end
+endfunction : build_phase
 
 function void ahb_master_driver::connect_phase(uvm_phase phase);
+  super.connect_phase(phase);
   vif = cfg.vif;
-endfunction
+endfunction : connect_phase
 
 task ahb_master_driver::run_phase(uvm_phase phase);
   forever begin
@@ -42,9 +43,9 @@ task ahb_master_driver::run_phase(uvm_phase phase);
     drive(req);
     seq_item_port.item_done(req);
   end
-endtask
+endtask : run_phase
 
 task ahb_master_driver::drive(ahb_master_xtn req);
   `uvm_info(get_full_name(), "Inside master driver drive task!!", UVM_LOW)
    req.print;
-endtask
+endtask : drive

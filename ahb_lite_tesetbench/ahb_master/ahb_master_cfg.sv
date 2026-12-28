@@ -2,8 +2,8 @@
 // Start Date: 10 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: ahb master configurations 
+//
+// Description: ahb master configurations
 //----------------------------------------------------------
 
 class ahb_master_cfg extends uvm_object;
@@ -19,4 +19,4 @@ endclass: ahb_master_cfg
 
 function ahb_master_cfg::new(string name = "ahb_master_cfg");
   super.new(name);
-endfunction
+endfunction : new

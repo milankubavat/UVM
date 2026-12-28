@@ -1,0 +1,46 @@
+name: svlang-lint
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  lint:
+    name: svlang lint (all UVM VIPs)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install svlang v0.10.5
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/mayurkubavat/svlang/releases/download/v0.10.5/svlang-linux-x64.tar.gz" \
+            | tar -xz -C /tmp
+          cp /tmp/svlang-linux-x64/bin/svlang "$HOME/.local/bin/svlang"
+          chmod +x "$HOME/.local/bin/svlang"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Accellera UVM 1.2 library
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/mayurkubavat/svpp.git /tmp/svpp-uvm
+          git -C /tmp/svpp-uvm sparse-checkout set share/uvm
+          echo "UVM_HOME=/tmp/svpp-uvm/share/uvm" >> "$GITHUB_ENV"
+
+      - name: Lint ClockResetVIP
+        working-directory: ClockResetVIP
+        run: svlang lint --no-config --strict-waivers --conformance -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F ClockReset.f -top ClockResetGenerator
+
+      - name: Lint ahb_lite_tesetbench
+        working-directory: ahb_lite_tesetbench/sim
+        run: svlang lint --no-config --strict-waivers --conformance -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F ahb_svpp.f -top top
+
+      - name: Lint spi_testbench
+        working-directory: spi_testbench/sim
+        run: svlang lint --no-config --strict-waivers --conformance -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F spi_svpp.f -top top
+
+      - name: Lint register_layer
+        working-directory: register_layer
+        run: svlang lint --no-config --strict-waivers --conformance -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F reg_svpp.f -top top

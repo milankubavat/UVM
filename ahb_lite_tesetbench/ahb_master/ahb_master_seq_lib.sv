@@ -2,8 +2,8 @@
 // Start Date: 10 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: ahb master sequences 
+//
+// Description: ahb master sequences
 //----------------------------------------------------------
 
 class ahb_master_base_seq extends uvm_sequence #(ahb_master_xtn);

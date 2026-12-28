@@ -2,8 +2,8 @@
 // Start Date: 8 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: spi master pkg to compile spi master 
+//
+// Description: spi master pkg to compile spi master
 //----------------------------------------------------------
 
 package spi_master_pkg;

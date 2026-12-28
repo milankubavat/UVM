@@ -2,8 +2,8 @@
 // Start Date: 10 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: ahb master pkg to compile ahb master 
+//
+// Description: ahb master pkg to compile ahb master
 //----------------------------------------------------------
 
 package ahb_master_pkg;

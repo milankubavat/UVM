@@ -9,6 +9,7 @@ import sys
 parser = argparse.ArgumentParser(description='UVM Register Layer Run Script (SV++)')
 parser.add_argument('-t', type=str, default='test', help='UVM test name (default: test)')
 parser.add_argument('--comp', action='store_true', help='Compile/check only')
+parser.add_argument('--lint', action='store_true', help='Run svlang lint (default + conformance)')
 parser.add_argument('--clean', action='store_true', help='Clean generated waveforms and reports')
 parser.add_argument('--gui', action='store_true', help='Launch SV++ workbench GUI after run')
 parser.add_argument('--vcd', type=str, default='register_layer.vcd', help='VCD output file')
@@ -29,9 +30,20 @@ def clean():
             os.remove(path)
 
 
+def run_lint():
+    svlang_bin = shutil.which('svlang') or os.path.expanduser('~/.local/bin/svlang')
+    uvm_home = os.environ.get('UVM_HOME', os.path.expanduser('~/.local/share/svpp/uvm'))
+    run_cmd([svlang_bin, 'lint', '--no-config', '--conformance',
+             '-I', uvm_home, '-D', 'UVM_NO_DPI', f'{uvm_home}/uvm_pkg.sv',
+             '-F', 'reg_svpp.f', '-top', 'top'])
+
+
 def main():
     if args.clean:
         clean()
+        return
+    if args.lint:
+        run_lint()
         return
     svpp_bin = shutil.which('sv++') or os.path.expanduser('~/.local/bin/sv++')
     cmd = [svpp_bin]

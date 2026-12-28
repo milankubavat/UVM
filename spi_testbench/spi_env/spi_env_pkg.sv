@@ -2,8 +2,8 @@
 // Start Date: 8 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: compiles env files and pkgs required by same 
+//
+// Description: compiles env files and pkgs required by same
 //----------------------------------------------------------
 
 package spi_env_pkg;

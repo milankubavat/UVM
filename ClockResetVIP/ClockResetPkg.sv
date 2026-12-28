@@ -1,8 +1,13 @@
+`timescale 1ns/1ps
+
 package ClockResetPkg;
 
   `include "uvm_macros.svh"
 
   import uvm_pkg::*;
+
+  localparam string CR_CFG_KEY = "ClockResetCfg";
+  localparam string CR_VIF_KEY = "ClockResetIf";
 
   `include "ClockResetCfg.sv"
 
@@ -18,4 +23,5 @@ package ClockResetPkg;
 
   `include "ClockResetBaseTest.sv"
 
-endpackage
+endpackage : ClockResetPkg
+
