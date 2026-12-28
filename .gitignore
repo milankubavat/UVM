@@ -11,15 +11,19 @@ __pycache__/
 *.py[cod]
 .venv/
 
-# SV++ simulation artifacts
+# SV++ & svlang artifacts
 *.vcd
 *.fst
 *.svppw
 *.svpp-session
 *.ckpt
 *.xml
+*.sarif
+svlang-lint*.html
 tr_db.log
 .svpp/
+.svlang_lint_cache/
+.svlang/generated/
 sim_out/
 out/
 

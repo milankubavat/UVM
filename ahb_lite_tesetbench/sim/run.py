@@ -18,6 +18,7 @@ parser.add_argument('-t', type=str, default='ahb_base_test', help='Enter AHB-Lit
 parser.add_argument('--sim', choices=['svpp', 'questa'], default='svpp', help='Simulator backend (default: svpp)')
 parser.add_argument('--clean', action='store_true', help='Clean generated logs and artifacts')
 parser.add_argument('--comp', action='store_true', help='Compile/check only')
+parser.add_argument('--lint', action='store_true', help='Run svlang lint (default + conformance)')
 parser.add_argument('--gui', action='store_true', help='GUI Simulation / waveform workbench')
 parser.add_argument('--vcd', type=str, default='ahb_lite.vcd', help='VCD waveform output path (svpp)')
 parser.add_argument('--junit', type=str, default='', help='Optional JUnit XML output path (svpp)')
@@ -68,9 +69,19 @@ def clean():
             os.remove(path)
 
 
+def run_lint():
+    svlang_bin = shutil.which('svlang') or os.path.expanduser('~/.local/bin/svlang')
+    uvm_home = os.environ.get('UVM_HOME', os.path.expanduser('~/.local/share/svpp/uvm'))
+    run_cmd([svlang_bin, 'lint', '--no-config', '--conformance',
+             '-I', uvm_home, '-D', 'UVM_NO_DPI', f'{uvm_home}/uvm_pkg.sv',
+             '-F', 'ahb_svpp.f', '-top', 'top'])
+
+
 def main():
     if args.clean:
         clean()
+    elif args.lint:
+        run_lint()
     elif args.sim == 'svpp':
         run_svpp()
     else:
