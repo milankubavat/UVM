@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [master]
 
+permissions:
+  contents: read
+  security-events: write
+
 jobs:
   lint:
     name: svlang lint (all UVM VIPs)
@@ -31,16 +35,23 @@ jobs:
 
       - name: Lint ClockResetVIP
         working-directory: ClockResetVIP
-        run: svlang lint --no-config --strict-waivers --conformance -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F ClockReset.f -top ClockResetGenerator
+        run: svlang lint --no-config --strict-waivers --conformance --sarif "$GITHUB_WORKSPACE/clock_reset.sarif" -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F ClockReset.f -top ClockResetGenerator
 
       - name: Lint ahb_lite_tesetbench
         working-directory: ahb_lite_tesetbench/sim
-        run: svlang lint --no-config --strict-waivers --conformance -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F ahb_svpp.f -top top
+        run: svlang lint --no-config --strict-waivers --conformance --sarif "$GITHUB_WORKSPACE/ahb_lite.sarif" -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F ahb_svpp.f -top top
 
       - name: Lint spi_testbench
         working-directory: spi_testbench/sim
-        run: svlang lint --no-config --strict-waivers --conformance -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F spi_svpp.f -top top
+        run: svlang lint --no-config --strict-waivers --conformance --sarif "$GITHUB_WORKSPACE/spi.sarif" -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F spi_svpp.f -top top
 
       - name: Lint register_layer
         working-directory: register_layer
-        run: svlang lint --no-config --strict-waivers --conformance -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F reg_svpp.f -top top
+        run: svlang lint --no-config --strict-waivers --conformance --sarif "$GITHUB_WORKSPACE/register_layer.sarif" -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F reg_svpp.f -top top
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: spi.sarif
+          category: svlang-lint-uvm
