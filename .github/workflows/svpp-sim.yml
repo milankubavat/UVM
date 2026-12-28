@@ -18,7 +18,8 @@ jobs:
         run: |
           sudo snap install svpp
           mkdir -p "$HOME/.local/bin"
-          ln -sf /snap/bin/svpp.cli "$HOME/.local/bin/sv++"
+          printf '#!/usr/bin/env bash\nexec /snap/bin/svpp.cli "$@"\n' > "$HOME/.local/bin/sv++"
+          chmod +x "$HOME/.local/bin/sv++"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           /snap/bin/svpp.cli --version
 
