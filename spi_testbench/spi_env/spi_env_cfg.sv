@@ -2,8 +2,8 @@
 // Start Date: 8 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: env configuration file 
+//
+// Description: env configuration file
 //----------------------------------------------------------
 
 class spi_env_cfg extends uvm_object;
@@ -25,4 +25,4 @@ endclass: spi_env_cfg
   // constructor
   function spi_env_cfg::new(string name = "spi_env_cfg");
     super.new(name);
-  endfunction
+  endfunction : new

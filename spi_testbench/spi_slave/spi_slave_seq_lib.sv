@@ -2,9 +2,9 @@
 // Start Date: 8 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
+//
 // Description: spi slave base and reactive sequence
-//              implementation 
+//              implementation
 //----------------------------------------------------------
 
 class spi_slave_base_seq extends uvm_sequence #(spi_transaction);
@@ -26,7 +26,7 @@ endclass: spi_slave_seq
 
 function spi_slave_seq::new(string name = "spi_slave_seq");
     super.new(name);
-endfunction
+endfunction : new
 
 task spi_slave_seq::body();
   req = spi_transaction::type_id::create("req");
@@ -34,4 +34,4 @@ task spi_slave_seq::body();
     start_item(req);
     finish_item(req);
   end
-endtask
+endtask : body

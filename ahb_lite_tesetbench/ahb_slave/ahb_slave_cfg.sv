@@ -2,8 +2,8 @@
 // Start Date: 10 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: ahb slave configurations 
+//
+// Description: ahb slave configurations
 //----------------------------------------------------------
 
 class ahb_slave_cfg extends uvm_object;
@@ -21,4 +21,4 @@ endclass: ahb_slave_cfg
 
 function ahb_slave_cfg::new(string name = "ahb_slave_cfg");
   super.new(name);
-endfunction
+endfunction : new

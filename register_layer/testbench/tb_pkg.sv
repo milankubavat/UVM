@@ -1,16 +1,19 @@
+`timescale 1ns/1ps
+
 package tb_pkg;
 
-   `include "uvm_macros.svh"
-   import uvm_pkg::*;
+  `include "uvm_macros.svh"
+  import uvm_pkg::*;
 
-   `include "transaction.sv"
-   `include "reg_model.sv"
+  localparam string REG_VIF_KEY = "vif";
 
-   typedef uvm_sequencer#(transaction) sequencer;
+  `include "transaction.sv"
+  `include "reg_model.sv"
 
-   `include "driver.sv"
-   `include "environment.sv"
-   `include "test.sv"
+  typedef uvm_sequencer#(transaction) sequencer;
 
-endpackage;
+  `include "driver.sv"
+  `include "environment.sv"
+  `include "test.sv"
 
+endpackage : tb_pkg

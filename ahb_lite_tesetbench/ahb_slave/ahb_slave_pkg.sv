@@ -2,8 +2,8 @@
 // Start Date: 10 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: ahb slave pkg to compile ahb slave 
+//
+// Description: ahb slave pkg to compile ahb slave
 //----------------------------------------------------------
 
 package ahb_slave_pkg;

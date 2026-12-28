@@ -1,8 +1,11 @@
+`timescale 1ns/1ps
+
 interface ClockResetIf();
   logic clock;
   logic reset;
 
   clocking DrvCb @(posedge clock);
-  endclocking
+  endclocking : DrvCb
 
-endinterface
+endinterface : ClockResetIf
+

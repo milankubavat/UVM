@@ -1,9 +1,9 @@
 //----------------------------------------------------------
 // Start Date: 8 Apr 2020
-// Last Modified: 
+// Last Modified:
 // Author: Milan Kubavat
 //
-// Description: pkg file to compile all the tests 
+// Description: pkg file to compile all the tests
 //----------------------------------------------------------
 
 package spi_test_lib_pkg;

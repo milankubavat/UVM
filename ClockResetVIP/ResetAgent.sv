@@ -9,13 +9,18 @@ class ResetAgent extends uvm_agent;
 
 endclass : ResetAgent
 
+
 function ResetAgent::new(string name, uvm_component parent);
   super.new(name, parent);
 endfunction : new
 
+
 function void ResetAgent::build_phase(uvm_phase phase);
-  rst_drv = ResetDriver::type_id::create("rst_drv", this);
+  super.build_phase(phase);
+  if (get_is_active() == UVM_ACTIVE)
+    rst_drv = ResetDriver::type_id::create("rst_drv", this);
   rst_mon = ResetMonitor::type_id::create("rst_mon", this);
 endfunction : build_phase
+
 
 

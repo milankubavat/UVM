@@ -9,12 +9,17 @@ class ClockAgent extends uvm_agent;
 
 endclass : ClockAgent
 
+
 function ClockAgent::new(string name, uvm_component parent);
   super.new(name, parent);
 endfunction : new
 
+
 function void ClockAgent::build_phase(uvm_phase phase);
-  clk_drv = ClockDriver::type_id::create("clk_drv", this);
+  super.build_phase(phase);
+  if (get_is_active() == UVM_ACTIVE)
+    clk_drv = ClockDriver::type_id::create("clk_drv", this);
   clk_mon = ClockMonitor::type_id::create("clk_mon", this);
 endfunction : build_phase
+
 

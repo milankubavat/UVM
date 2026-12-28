@@ -2,7 +2,7 @@
 // Start Date: 10 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
+//
 // Description: ahb slave sequencer
 //----------------------------------------------------------
 
@@ -15,4 +15,4 @@ endclass: ahb_slave_sequencer
 
 function ahb_slave_sequencer::new(string name = "ahb_slave_sequencer", uvm_component parent);
   super.new(name, parent);
-endfunction
+endfunction : new

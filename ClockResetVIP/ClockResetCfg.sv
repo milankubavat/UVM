@@ -1,25 +1,32 @@
 class ClockResetCfg extends uvm_object;
   `uvm_object_utils(ClockResetCfg)
 
-  function new(string name = "ClockResetCfg");
-    super.new(name);
-    clockFreq();
-  endfunction
-
-
-  bit resetLevel = 1;
+  bit resetLevel = 1'b1;
   bit resetAssert;
 
-  int unsigned cyclesBeforeReset, cyclesOnReset;
+  int unsigned cyclesBeforeReset;
+  int unsigned cyclesOnReset;
+
+  bit createClock = 1'b1;
+  bit createReset = 1'b1;
+
+  int unsigned periodHigh;
+  int unsigned periodLow;
+
+  extern function new(string name = "ClockResetCfg");
+  extern function void clockFreq(int unsigned timePeriod = 10, int unsigned dutyCycle = 50);
+
+endclass : ClockResetCfg
 
 
-  bit createClock = 1, createReset = 1;
+function ClockResetCfg::new(string name = "ClockResetCfg");
+  super.new(name);
+  clockFreq();
+endfunction : new
 
-  int unsigned periodHigh, periodLow;
 
-  function void clockFreq(int unsigned timePeriod = 10, dutyCycle = 50);
-    periodHigh = dutyCycle * timePeriod / 100.0;
-    periodLow  = timePeriod - periodHigh;
-  endfunction
+function void ClockResetCfg::clockFreq(int unsigned timePeriod = 10, int unsigned dutyCycle = 50);
+  periodHigh = (dutyCycle * timePeriod) / 100;
+  periodLow  = timePeriod - periodHigh;
+endfunction : clockFreq
 
-endclass

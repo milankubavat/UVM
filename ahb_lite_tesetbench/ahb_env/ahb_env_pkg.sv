@@ -2,8 +2,8 @@
 // Start Date: 10 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: compiles env files and pkgs required by same 
+//
+// Description: compiles env files and pkgs required by same
 //----------------------------------------------------------
 
 package ahb_env_pkg;

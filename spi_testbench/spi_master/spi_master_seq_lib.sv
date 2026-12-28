@@ -2,8 +2,8 @@
 // Start Date: 8 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: spi master base, write and read sequences 
+//
+// Description: spi master base, write and read sequences
 //----------------------------------------------------------
 
 class spi_master_base_seq extends uvm_sequence #(spi_transaction);
@@ -28,7 +28,7 @@ endclass: spi_write_seq
 
 function spi_write_seq::new(string name = "spi_write_seq");
     super.new(name);
-endfunction
+endfunction : new
 
 task spi_write_seq::body();
   req = spi_transaction::type_id::create("req");
@@ -36,7 +36,7 @@ task spi_write_seq::body();
     req.instruction = {1'b0, this.address};
     req.data = this.data;
   finish_item(req);
-endtask
+endtask : body
 
 class spi_read_seq extends spi_master_base_seq;
 
@@ -48,7 +48,7 @@ endclass: spi_read_seq
 
 function spi_read_seq::new(string name = "spi_read_seq");
     super.new(name);
-endfunction
+endfunction : new
 
 task spi_read_seq::body();
   req = spi_transaction::type_id::create("req");
@@ -56,4 +56,4 @@ task spi_read_seq::body();
   start_item(req);
     req.instruction = {1'b1, this.address};
   finish_item(req);
-endtask
+endtask : body

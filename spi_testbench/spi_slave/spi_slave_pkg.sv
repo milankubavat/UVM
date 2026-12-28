@@ -2,8 +2,8 @@
 // Start Date: 8 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: spi slave pkg to compile spi slave 
+//
+// Description: spi slave pkg to compile spi slave
 //----------------------------------------------------------
 
 package spi_slave_pkg;

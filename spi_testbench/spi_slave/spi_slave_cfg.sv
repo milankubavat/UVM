@@ -2,8 +2,8 @@
 // Start Date: 8 Apr 2020
 // Last Modified:
 // Author: Milan Kubavat
-// 
-// Description: spi slave configurations 
+//
+// Description: spi slave configurations
 //----------------------------------------------------------
 
 class spi_slave_cfg extends uvm_object;
@@ -21,4 +21,4 @@ endclass: spi_slave_cfg
 
 function spi_slave_cfg::new(string name = "spi_slave_cfg");
   super.new(name);
-endfunction
+endfunction : new
