@@ -10,7 +10,12 @@ module dut(
 
    always@(posedge clock, negedge reset_b)
    begin
-      if(!reset_b) rdata = 0;
+      if(!reset_b)
+      begin
+         rdata <= 0;
+         dreg0 <= 0;
+         dreg1 <= 0;
+      end
       else
       begin
          if(rw) //Read
@@ -30,6 +35,7 @@ module dut(
                dreg1 <= wdata;
          end
       end
+   end
 
 endmodule
 

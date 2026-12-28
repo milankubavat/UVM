@@ -16,7 +16,8 @@ class environment extends uvm_env;
       seqr = sequencer::type_id::create("seqr", this);
 
       adptr = adapter::type_id::create("adptr");
-      regmodel = reg_model::type_id::create("regmodel", this);
+      regmodel = reg_model::type_id::create("regmodel");
+      regmodel.build();
    endfunction
 
    function void connect_phase(uvm_phase phase);
