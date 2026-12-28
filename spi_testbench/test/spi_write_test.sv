@@ -37,12 +37,14 @@ endclass:spi_write_test
     
     fork
       // master write seq
-      write_seq_h.address = 'h12;
-      write_seq_h.data = 'h55;
-      write_seq_h.start(env.spi_master.seqr_h);
+      begin
+        write_seq_h.address = 'h12;
+        write_seq_h.data = 'h55;
+        write_seq_h.start(env.spi_master.seqr_h);
+      end
       // slave reactive seq
       slave_seq_h.start(env.spi_slave.seqr_h);
-    join
+    join_any
 
     phase.drop_objection(this);
   endtask

@@ -8,7 +8,12 @@ module top;
 
    initial forever #10 clock = !clock;
 
-   intf intf(.clock(clock), reset_b(reset_b));
+   initial begin
+      reset_b = 0;
+      #25 reset_b = 1;
+   end
+
+   intf intf(.clock(clock), .reset_b(reset_b));
 
    dut dut(
       .clock(intf.clock),

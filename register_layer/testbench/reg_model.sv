@@ -16,7 +16,7 @@ endclass
 
 
 class reg_model extends uvm_reg_block;
-   `uvm_component_utils(reg_model)
+   `uvm_object_utils(reg_model)
 
    rand myreg dreg0;
    rand myreg dreg1;
@@ -36,10 +36,10 @@ class reg_model extends uvm_reg_block;
       dreg1 = myreg::type_id::create("dreg1");
       dreg1.build();
       dreg1.configure(this);
-      dreg1.add_hdl_path_slice("dreg1", 1, 32);
+      dreg1.add_hdl_path_slice("dreg1", 0, 32);
       
-      //Name, Base, Number of Bytes
-      default_map = create_map("my_regmap", 0, 8, UVM_LITTLE_ENDIAN);
+      //Name, Base, Number of Bytes, Endianness, Byte Addressing
+      default_map = create_map("my_regmap", 0, 4, UVM_LITTLE_ENDIAN, 0);
       
       default_map.add_reg(dreg0, 0, "RW");
       default_map.add_reg(dreg1, 1, "RW");
