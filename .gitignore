@@ -1,0 +1,40 @@
+# macOS / Editor
+.DS_Store
+._*
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# SV++ simulation artifacts
+*.vcd
+*.fst
+*.svppw
+*.svpp-session
+*.ckpt
+*.xml
+tr_db.log
+.svpp/
+sim_out/
+out/
+
+# Questa / ModelSim / Commercial EDA artifacts
+work/
+modelsim.ini
+transcript*
+*.wlf
+*.ucdb
+*.log
+covhtml*/
+fcover*
+simv*
+csrc/
+*.daidir/
+xcelium.d/
+INCA_libs/
+obj_dir/
