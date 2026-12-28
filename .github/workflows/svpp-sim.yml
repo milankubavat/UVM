@@ -1,0 +1,43 @@
+name: svpp-sim
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  simulate:
+    name: SV++ UVM Simulation (6 tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install SV++ CLI (snap)
+        run: |
+          sudo snap install svpp
+          mkdir -p "$HOME/.local/bin"
+          printf '#!/usr/bin/env bash\nexec /snap/bin/svpp.cli "$@"\n' > "$HOME/.local/bin/sv++"
+          chmod +x "$HOME/.local/bin/sv++"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          /snap/bin/svpp.cli --version
+
+      - name: Run ClockResetVIP (ClockResetBaseTest)
+        working-directory: ClockResetVIP
+        run: python3 run.py -t ClockResetBaseTest
+
+      - name: Run ahb_lite_tesetbench (ahb_base_test)
+        working-directory: ahb_lite_tesetbench/sim
+        run: python3 run.py -t ahb_base_test
+
+      - name: Run spi_testbench (base, write, write_read)
+        working-directory: spi_testbench/sim
+        run: |
+          python3 run.py -t spi_base_test
+          python3 run.py -t spi_write_test
+          python3 run.py -t spi_write_read_test
+
+      - name: Run register_layer (UVM RAL test)
+        working-directory: register_layer
+        run: python3 run.py -t test
