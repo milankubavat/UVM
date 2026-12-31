@@ -1,8 +1,11 @@
 //------------------------------------------------------------------------------
 // File        : state_test.sv
-// Pattern     : State (OOP Protocol Link FSM)
-// Description : Exercises legal transitions and illegal event rejection across
-//               IDLE -> TRAINING -> ACTIVE -> RECOVERY -> ACTIVE -> IDLE.
+// Pattern     : State — Demonstration & Self-Verification Test
+//
+// Proves:
+//   1. Illegal events for the current state (LOCK_OK while IDLE) are rejected
+//      locally by link_idle_state without corrupting FSM state.
+//   2. Full link lifecycle traverses cleanly through separate state classes.
 //------------------------------------------------------------------------------
 `ifndef STATE_TEST_SV
 `define STATE_TEST_SV
@@ -31,12 +34,12 @@ class state_test extends uvm_test;
     init_st = link_idle_state::type_id::create("init_idle");
     fsm.set_initial_state(init_st);
 
-    // Illegal event in IDLE must be rejected without changing state
+    // Negative check: LOCK_OK is only legal in TRAINING, never in IDLE
     if (fsm.dispatch_event(LINK_EV_LOCK_OK) || fsm.get_state_id() != LINK_ST_IDLE) begin
       `uvm_error("STATE_TEST", "LOCK_OK in IDLE should have been rejected")
     end
 
-    // Legal lifecycle: IDLE -> TRAINING -> ACTIVE -> RECOVERY -> ACTIVE -> IDLE
+    // Positive lifecycle: IDLE -> TRAINING -> ACTIVE -> RECOVERY -> ACTIVE -> IDLE
     if (!fsm.dispatch_event(LINK_EV_TRAIN_REQ)  || fsm.get_state_id() != LINK_ST_TRAINING) `uvm_error("STATE_TEST", "Expected TRAINING")
     if (!fsm.dispatch_event(LINK_EV_LOCK_OK)    || fsm.get_state_id() != LINK_ST_ACTIVE)   `uvm_error("STATE_TEST", "Expected ACTIVE")
     if (!fsm.dispatch_event(LINK_EV_CRC_ERR)    || fsm.get_state_id() != LINK_ST_RECOVERY) `uvm_error("STATE_TEST", "Expected RECOVERY")

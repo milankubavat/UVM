@@ -1,7 +1,10 @@
 //------------------------------------------------------------------------------
 // File        : in_order_cmp_strategy.sv
-// Pattern     : Strategy
-// Description : Strict FIFO in-order transaction comparison strategy.
+// Pattern     : Strategy — Concrete Strategy (Strict In-Order FIFO)
+//
+// DV Use Case:
+//   Simple pipelines, FIFOs, and single-channel streams (e.g., Ethernet MAC,
+//   UART, SPI) where responses must emerge in exact submission order.
 //------------------------------------------------------------------------------
 `ifndef IN_ORDER_CMP_STRATEGY_SV
 `define IN_ORDER_CMP_STRATEGY_SV
@@ -22,10 +25,12 @@ class in_order_cmp_strategy extends cmp_strategy_base;
 
   virtual function bit check_actual(strategy_txn act_item);
     strategy_txn exp_item;
+    // Unexpected DUT output when no golden transaction was queued
     if (exp_q.size() == 0) begin
       mismatch_cnt++;
       return 1'b0;
     end
+    // Strict head-of-line compare: reordering is treated as a mismatch
     exp_item = exp_q.pop_front();
     if (exp_item.tag == act_item.tag &&
         exp_item.addr == act_item.addr &&

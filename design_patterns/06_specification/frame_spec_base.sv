@@ -1,8 +1,11 @@
 //------------------------------------------------------------------------------
 // File        : frame_spec_base.sv
-// Pattern     : Specification
-// Description : Abstract boolean predicate base supporting fluent AND/OR/NOT
-//               composition for scoreboard filtering and checker qualification.
+// Pattern     : Specification — Abstract Predicate & Fluent Combinator Base
+//
+// Contract:
+//   Leaf predicates implement is_satisfied_by(f) for one atomic domain check.
+//   The inherited combinators (and_with, or_with, negated) compose arbitrary
+//   boolean trees that evaluate uniformly through the same frame_spec_base API.
 //------------------------------------------------------------------------------
 `ifndef FRAME_SPEC_BASE_SV
 `define FRAME_SPEC_BASE_SV
@@ -17,20 +20,24 @@ virtual class frame_spec_base extends uvm_object;
     super.new(name);
   endfunction
 
+  // Core predicate evaluation against an observed transaction
   pure virtual function bit is_satisfied_by(spec_frame f);
 
+  // Fluent combinator: returns (this AND other)
   function frame_spec_base and_with(frame_spec_base other);
     and_spec s = and_spec::type_id::create("and_spec");
     s.bind_operands(this, other);
     return s;
   endfunction
 
+  // Fluent combinator: returns (this OR other)
   function frame_spec_base or_with(frame_spec_base other);
     or_spec s = or_spec::type_id::create("or_spec");
     s.bind_operands(this, other);
     return s;
   endfunction
 
+  // Fluent combinator: returns (NOT this)
   function frame_spec_base negated();
     not_spec s = not_spec::type_id::create("not_spec");
     s.bind_operand(this);

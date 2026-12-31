@@ -1,8 +1,10 @@
 //------------------------------------------------------------------------------
 // File        : framing_decorator.sv
-// Pattern     : Decorator
-// Description : Wraps encoded bytes with SOF (0x7E) / EOF (0x7F) delimiters
-//               and verifies/strips them during decode.
+// Pattern     : Decorator — Concrete Decorator (Wire Delimiter Layer)
+//
+// DV Use Case:
+//   Models wire-level packet boundaries (SOF/EOF, HDLC flags, or XGMII /S/ &
+//   /T/ control delimiters) added as the outermost layer around scrambled data.
 //------------------------------------------------------------------------------
 `ifndef FRAMING_DECORATOR_SV
 `define FRAMING_DECORATOR_SV
@@ -37,6 +39,7 @@ class framing_decorator extends codec_decorator_base;
   );
     byte unsigned inner_bytes[];
     if (inner == null) `uvm_fatal("FRM_DEC", "inner codec is null")
+    // Reject malformed wire streams missing SOF or EOF delimiters
     if (in_bytes.size() < 2) return 1'b0;
     if (in_bytes[0] !== SOF_BYTE || in_bytes[in_bytes.size() - 1] !== EOF_BYTE) begin
       return 1'b0;

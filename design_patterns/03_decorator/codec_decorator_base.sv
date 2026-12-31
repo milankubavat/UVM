@@ -1,13 +1,17 @@
 //------------------------------------------------------------------------------
 // File        : codec_decorator_base.sv
-// Pattern     : Decorator
-// Description : Abstract decorator wrapping an inner codec_base handle.
+// Pattern     : Decorator — Abstract Decorator
+//
+// Role:
+//   Inherits from codec_base (IS-A codec) AND holds a handle to another
+//   codec_base (HAS-A codec), enabling arbitrary runtime nesting.
 //------------------------------------------------------------------------------
 `ifndef CODEC_DECORATOR_BASE_SV
 `define CODEC_DECORATOR_BASE_SV
 
 virtual class codec_decorator_base extends codec_base;
 
+  // Next layer down in the decorator stack
   protected codec_base inner = null;
 
   function new(string name = "codec_decorator_base");

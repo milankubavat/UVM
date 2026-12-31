@@ -1,8 +1,11 @@
 //------------------------------------------------------------------------------
 // File        : cor_test.sv
-// Pattern     : Chain of Responsibility
-// Description : Feeds Untagged ARP, Single-VLAN IPv4, and Untagged IPv4 byte
-//               streams through one parser chain and verifies stage traversal.
+// Pattern     : Chain of Responsibility — Demonstration & Self-Verification
+//
+// Proves:
+//   A single linked chain (L2 -> VLAN -> IPv4 -> PAYLOAD) handles 3 distinct
+//   packet encapsulations cleanly—activating optional stages only when matched
+//   and skipping unmatched layers without conditional spaghetti in the caller.
 //------------------------------------------------------------------------------
 `ifndef COR_TEST_SV
 `define COR_TEST_SV
@@ -27,33 +30,34 @@ class cor_test extends uvm_test;
     super.run_phase(phase);
     phase.raise_objection(this, "chain of responsibility parser verification");
 
-    // Link chain: L2 -> VLAN -> IPv4 -> PAYLOAD
+    // Assemble reusable parser chain once: L2 -> VLAN -> IPv4 -> PAYLOAD
     l2_p   = l2_eth_parser::type_id::create("l2_p");
     vlan_p = vlan_tag_parser::type_id::create("vlan_p");
     ip_p   = ipv4_hdr_parser::type_id::create("ip_p");
     pay_p  = payload_parser::type_id::create("pay_p");
     void'(l2_p.set_next(vlan_p).set_next(ip_p).set_next(pay_p));
 
-    // 1. Untagged ARP (14B L2 + 28B ARP payload = 42B) -> skips VLAN & IPv4
+    // Case 1: Untagged ARP (14B L2 + 28B ARP = 42B) -> VLAN & IPv4 auto-skip
     pkt_arp = parsed_pkt::type_id::create("pkt_arp");
     pkt_arp.raw_bytes = new[42];
     pkt_arp.raw_bytes[12] = 8'h08;
-    pkt_arp.raw_bytes[13] = 8'h06; // ARP
+    pkt_arp.raw_bytes[13] = 8'h06; // ARP EtherType
     l2_p.handle(pkt_arp);
     if (pkt_arp.has_vlan || pkt_arp.has_ipv4 || pkt_arp.payload_len != 28 || pkt_arp.stages_hit.size() != 2) begin
       `uvm_error("COR_TEST", "Untagged ARP chain traversal mismatch")
     end
 
-    // 2. Single-VLAN IPv4 UDP (14B L2 + 4B VLAN + 20B IPv4 + 16B payload = 54B)
+    // Case 2: 802.1Q VLAN + IPv4 UDP (14B L2 + 4B VLAN + 20B IPv4 + 16B = 54B)
+    // All 4 handlers activate in sequence and advance pkt.cursor cleanly.
     pkt_vlan_ip = parsed_pkt::type_id::create("pkt_vlan_ip");
     pkt_vlan_ip.raw_bytes = new[54];
     pkt_vlan_ip.raw_bytes[12] = 8'h81;
-    pkt_vlan_ip.raw_bytes[13] = 8'h00; // 802.1Q
+    pkt_vlan_ip.raw_bytes[13] = 8'h00; // 802.1Q TPID
     pkt_vlan_ip.raw_bytes[14] = 8'h01;
-    pkt_vlan_ip.raw_bytes[15] = 8'h2C; // VID = 0x12C (300)
+    pkt_vlan_ip.raw_bytes[15] = 8'h2C; // VID = 300 (0x12C)
     pkt_vlan_ip.raw_bytes[16] = 8'h08;
-    pkt_vlan_ip.raw_bytes[17] = 8'h00; // IPv4
-    pkt_vlan_ip.raw_bytes[27] = 8'd17; // UDP proto (offset 18 + 9)
+    pkt_vlan_ip.raw_bytes[17] = 8'h00; // Inner IPv4 EtherType
+    pkt_vlan_ip.raw_bytes[27] = 8'd17; // IPv4 protocol = UDP (offset 18 + 9)
     l2_p.handle(pkt_vlan_ip);
     if (!pkt_vlan_ip.has_vlan || pkt_vlan_ip.vlan_id != 12'd300 ||
         !pkt_vlan_ip.has_ipv4 || pkt_vlan_ip.ipv4_proto != 8'd17 ||
@@ -61,12 +65,12 @@ class cor_test extends uvm_test;
       `uvm_error("COR_TEST", "VLAN+IPv4 chain traversal mismatch")
     end
 
-    // 3. Untagged IPv4 TCP (14B L2 + 20B IPv4 + 10B payload = 44B) -> skips VLAN
+    // Case 3: Untagged IPv4 TCP (14B L2 + 20B IPv4 + 10B = 44B) -> VLAN skips
     pkt_ip = parsed_pkt::type_id::create("pkt_ip");
     pkt_ip.raw_bytes = new[44];
     pkt_ip.raw_bytes[12] = 8'h08;
-    pkt_ip.raw_bytes[13] = 8'h00; // IPv4
-    pkt_ip.raw_bytes[23] = 8'd6;  // TCP proto (offset 14 + 9)
+    pkt_ip.raw_bytes[13] = 8'h00; // IPv4 EtherType
+    pkt_ip.raw_bytes[23] = 8'd6;  // IPv4 protocol = TCP (offset 14 + 9)
     l2_p.handle(pkt_ip);
     if (pkt_ip.has_vlan || !pkt_ip.has_ipv4 || pkt_ip.ipv4_proto != 8'd6 ||
         pkt_ip.payload_len != 10 || pkt_ip.stages_hit.size() != 3) begin

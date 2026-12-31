@@ -1,8 +1,10 @@
 //------------------------------------------------------------------------------
 // File        : strategy_test.sv
-// Pattern     : Strategy
-// Description : Verifies swapping In-Order, Out-of-Order Tag, and Masked
-//               comparison strategies on the same strategy_scoreboard.
+// Pattern     : Strategy — Demonstration & Self-Verification Test
+//
+// Proves:
+//   One unchanged strategy_scoreboard instance seamlessly switches between
+//   three fundamentally different matching algorithms at runtime.
 //------------------------------------------------------------------------------
 `ifndef STRATEGY_TEST_SV
 `define STRATEGY_TEST_SV
@@ -30,7 +32,7 @@ class strategy_test extends uvm_test;
     super.run_phase(phase);
     phase.raise_objection(this, "strategy pattern verification");
 
-    // 1. Strict In-Order Strategy
+    // Scenario 1: Plug in strict FIFO In-Order strategy
     in_ord = in_order_cmp_strategy::type_id::create("in_ord");
     env.sb.set_strategy(in_ord);
     env.sb.push_expected(strategy_txn::make(0, 32'h1000, 32'hAAAA_0001));
@@ -41,7 +43,8 @@ class strategy_test extends uvm_test;
       `uvm_error("STRAT_TEST", "In-Order strategy failed expected matches")
     end
 
-    // 2. Out-of-Order Tag Strategy (responses arrive out of order: 2, 0, 1)
+    // Scenario 2: Hot-swap to Out-of-Order Tag strategy on the SAME scoreboard
+    // Responses arrive out of order (tags 2 -> 0 -> 1) and must still match.
     ooo_tag = ooo_tag_cmp_strategy::type_id::create("ooo_tag");
     env.sb.set_strategy(ooo_tag);
     env.sb.push_expected(strategy_txn::make(0, 32'h2000, 32'h1111_1111));
@@ -54,7 +57,8 @@ class strategy_test extends uvm_test;
       `uvm_error("STRAT_TEST", "Out-of-Order tag strategy failed expected matches")
     end
 
-    // 3. Masked Strategy (lower 8 bits ignored; upper 24 bits enforced)
+    // Scenario 3: Hot-swap to Masked strategy (ignore volatile lower 8 bits,
+    // but still fail when protected upper 24 bits differ).
     masked = masked_cmp_strategy::type_id::create("masked");
     masked.data_mask = 32'hFFFF_FF00;
     env.sb.set_strategy(masked);

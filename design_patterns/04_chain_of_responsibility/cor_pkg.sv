@@ -1,6 +1,17 @@
 //------------------------------------------------------------------------------
 // File        : cor_pkg.sv
-// Description : Package for 04_chain_of_responsibility UVM design pattern.
+// Pattern     : Chain of Responsibility (Behavioral)
+//
+// Why this pattern in UVM?
+//   Network/bus monitors frequently unpack packets with optional/variable
+//   encapsulation headers (L2 -> optional 802.1Q VLAN -> optional IPv4/IPv6 ->
+//   optional UDP/TCP -> Payload). Putting every branch in one giant unpack()
+//   function becomes brittle. Linking modular handlers lets each layer parse
+//   only what it recognizes and transparently forward everything else.
+//
+// Handler Chain:
+//   raw bytes ─► l2_eth_parser ─► vlan_tag_parser ─► ipv4_hdr_parser ─► payload_parser
+//                   (always)      (if 0x8100 only)    (if 0x0800 only)     (terminal)
 //------------------------------------------------------------------------------
 `ifndef COR_PKG_SV
 `define COR_PKG_SV

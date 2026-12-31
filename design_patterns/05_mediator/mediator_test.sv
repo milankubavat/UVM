@@ -1,8 +1,11 @@
 //------------------------------------------------------------------------------
 // File        : mediator_test.sv
-// Pattern     : Mediator
-// Description : Verifies TX, RX, and PWR peers coordinating solely through
-//               credit_flow_mediator (credit exhaustion, drain, power gating).
+// Pattern     : Mediator — Demonstration & Self-Verification Test
+//
+// Proves:
+//   TX, RX, and PWR peers never import or reference each other, yet coordinate
+//   credit exhaustion, RX high-watermark backpressure, credit return on drain,
+//   and UPF-style power-gating cleanly through credit_flow_mediator.
 //------------------------------------------------------------------------------
 `ifndef MEDIATOR_TEST_SV
 `define MEDIATOR_TEST_SV
@@ -37,18 +40,18 @@ class mediator_test extends uvm_test;
     super.run_phase(phase);
     phase.raise_objection(this, "mediator flow/power coordination verification");
 
-    // 1. Send 2 packets (consumes 2 credits & hits RX high watermark)
+    // 1. Consume all 2 initial credits -> RX automatically signals HIGH_WM
     if (!tx.try_send_packet(1)) `uvm_error("MED_TEST", "Packet 1 should have been sent")
     if (!tx.try_send_packet(2)) `uvm_error("MED_TEST", "Packet 2 should have been sent")
 
-    // 2. Packet 3 must stall due to exhausted credits / RX backpressure
+    // 2. Next TX request stalls via mediator without TX ever inspecting RX
     if (tx.try_send_packet(3)) `uvm_error("MED_TEST", "Packet 3 should have stalled")
 
-    // 3. Drain RX -> credits return & backpressure clears -> Packet 3 succeeds
+    // 3. RX drains and returns credits to mediator -> TX unblocks seamlessly
     rx.drain_all();
     if (!tx.try_send_packet(3)) `uvm_error("MED_TEST", "Packet 3 should succeed after RX drain")
 
-    // 4. Power gate -> Packet 4 stalls; exit low power -> Packet 4 succeeds
+    // 4. Power domain gates via mediator -> TX stalls even with free credits
     pwr.enter_low_power();
     if (tx.try_send_packet(4)) `uvm_error("MED_TEST", "Packet 4 should stall under power gate")
     pwr.exit_low_power();

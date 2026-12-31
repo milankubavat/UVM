@@ -1,8 +1,12 @@
 //------------------------------------------------------------------------------
 // File        : decorator_test.sv
-// Pattern     : Decorator
-// Description : Dynamically stacks framing(scramble(checksum(raw))) and
-//               verifies both bit-exact round-trip and corrupted-wire detection.
+// Pattern     : Decorator — Demonstration & Self-Verification Test
+//
+// Proves:
+//   1. Three independent decorators compose dynamically at runtime behind one
+//      codec_base handle without creating any combined subclass.
+//   2. A single-bit corruption on the scrambled wire propagates cleanly back
+//      through deframing & descrambling and is caught by checksum_decorator.
 //------------------------------------------------------------------------------
 `ifndef DECORATOR_TEST_SV
 `define DECORATOR_TEST_SV
@@ -29,7 +33,8 @@ class decorator_test extends uvm_test;
     super.run_phase(phase);
     phase.raise_objection(this, "decorator codec pipeline verification");
 
-    // Compose pipeline dynamically: framing(scramble(checksum(raw)))
+    // Stack decorators dynamically: framing(scramble(checksum(raw)))
+    // Client code below only sees the uniform codec_base `pipeline` handle.
     raw = raw_codec::type_id::create("raw");
     chk = checksum_decorator::type_id::create("chk");
     scr = scramble_decorator::type_id::create("scr");
@@ -42,9 +47,9 @@ class decorator_test extends uvm_test;
     src_bytes = new[8];
     for (int unsigned i = 0; i < 8; i++) src_bytes[i] = byte'(8'h10 + i[7:0]);
 
-    // 1. Clean encode -> decode round-trip
+    // Scenario 1: Full 3-layer encode -> decode round-trip must be bit-exact
     pipeline.encode(src_bytes, wire_bytes);
-    if (wire_bytes.size() != 11) begin // 8 data + 1 checksum + 2 SOF/EOF
+    if (wire_bytes.size() != 11) begin // 8 payload + 1 checksum + 2 SOF/EOF
       `uvm_error("DEC_TEST", $sformatf("Expected 11 wire bytes, got %0d", wire_bytes.size()))
     end
     ok = pipeline.decode(wire_bytes, decoded_bytes);
@@ -59,7 +64,8 @@ class decorator_test extends uvm_test;
       end
     end
 
-    // 2. Flip a scrambled payload byte on the wire -> checksum decorator must catch it
+    // Scenario 2: Corrupt 1 scrambled wire bit -> framing strips SOF/EOF,
+    // scramble restores the corrupted byte, and checksum detects the mismatch.
     wire_bytes[3] = wire_bytes[3] ^ 8'h01;
     if (pipeline.decode(wire_bytes, decoded_bytes)) begin
       `uvm_error("DEC_TEST", "Corrupted wire byte should have failed checksum decode")

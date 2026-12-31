@@ -1,8 +1,11 @@
 //------------------------------------------------------------------------------
 // File        : spec_test.sv
-// Pattern     : Specification
-// Description : Composes domain predicates using AND / OR / NOT and verifies
-//               filtering accuracy across a 6-frame corpus.
+// Pattern     : Specification — Demonstration & Self-Verification Test
+//
+// Proves:
+//   Atomic domain predicates (is_vlan, is_jumbo, is_valid_crc) compose into
+//   self-documenting, reusable filter rules via AND / OR / NOT combinators—
+//   ideal for DUT drop-prediction, coverage gating, and selective scoreboarding.
 //------------------------------------------------------------------------------
 `ifndef SPEC_TEST_SV
 `define SPEC_TEST_SV
@@ -32,11 +35,13 @@ class spec_test extends uvm_test;
     is_jumbo     = is_jumbo_spec::type_id::create("is_jumbo");
     is_valid_crc = is_valid_crc_spec::type_id::create("is_valid_crc");
 
-    // Compose readable verification predicates
+    // Compose high-level verification filters from atomic predicates:
+    //   1. valid_jumbo_vlan : VLAN && Jumbo && ValidCRC (coverage/routing gate)
+    //   2. drop_candidate   : !ValidCRC || Jumbo        (DUT drop predictor)
     valid_jumbo_vlan = is_vlan.and_with(is_jumbo).and_with(is_valid_crc);
     drop_candidate   = is_valid_crc.negated().or_with(is_jumbo);
 
-    // 6-frame test corpus: (label, has_vlan, vid, length, has_crc_err)
+    // 6-frame corpus exercising every combination of VLAN, Jumbo, and CRC error
     corpus.push_back(spec_frame::make("f0_std_ok",        1'b0, 12'd0,   128,  1'b0)); // neither
     corpus.push_back(spec_frame::make("f1_vlan_ok",       1'b1, 12'd10,  512,  1'b0)); // neither
     corpus.push_back(spec_frame::make("f2_jumbo_ok",      1'b0, 12'd0,   4096, 1'b0)); // drop only

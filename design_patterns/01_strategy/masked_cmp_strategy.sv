@@ -1,8 +1,11 @@
 //------------------------------------------------------------------------------
 // File        : masked_cmp_strategy.sv
-// Pattern     : Strategy
-// Description : In-order comparison ignoring masked-off don't-care data bits
-//               (e.g., volatile status bits or regenerated FCS/timestamps).
+// Pattern     : Strategy — Concrete Strategy (Bit-Masked Comparison)
+//
+// DV Use Case:
+//   DUTs that overwrite specific bit-fields in flight (e.g., volatile status
+//   flags, hardware-inserted timestamps, or regenerated checksum/FCS bytes)
+//   while all remaining payload bits must match strictly.
 //------------------------------------------------------------------------------
 `ifndef MASKED_CMP_STRATEGY_SV
 `define MASKED_CMP_STRATEGY_SV
@@ -11,7 +14,8 @@ class masked_cmp_strategy extends cmp_strategy_base;
 
   `uvm_object_utils(masked_cmp_strategy)
 
-  bit [31:0]             data_mask = 32'hFFFF_FF00; // Ignore lower 8 status bits
+  // Only bits set to 1 in data_mask are compared; 0-bits are don't-care
+  bit [31:0]             data_mask = 32'hFFFF_FF00;
   protected strategy_txn exp_q[$];
 
   function new(string name = "masked_cmp_strategy");

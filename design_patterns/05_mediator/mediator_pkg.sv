@@ -1,6 +1,19 @@
 //------------------------------------------------------------------------------
 // File        : mediator_pkg.sv
-// Description : Package for 05_mediator UVM design pattern example.
+// Pattern     : Mediator (Behavioral)
+//
+// Why this pattern in UVM?
+//   In SoC testbenches, sibling VIPs (TX agents, RX buffers, Power/Clock/Reset
+//   controllers, Interrupt managers) often need to coordinate backpressure,
+//   credits, and gating. Wiring peers directly to each other creates O(N^2)
+//   spaghetti dependencies that prevent reusing any peer standalone.
+//   A Mediator centralizes all cross-peer coordination rules so each peer
+//   depends ONLY on flow_mediator_base.
+//
+// Architecture (Hub-and-Spoke — zero peer-to-peer handles):
+//       tx_peer ──┐
+//       rx_peer ──┼──► credit_flow_mediator (enforces credits + WM + power gate)
+//      pwr_peer ──┘
 //------------------------------------------------------------------------------
 `ifndef MEDIATOR_PKG_SV
 `define MEDIATOR_PKG_SV

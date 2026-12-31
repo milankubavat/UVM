@@ -1,8 +1,10 @@
 //------------------------------------------------------------------------------
 // File        : checksum_decorator.sv
-// Pattern     : Decorator
-// Description : Appends a 1-byte XOR+rotate checksum on encode and verifies
-//               and strips it on decode.
+// Pattern     : Decorator — Concrete Decorator (Integrity Check Layer)
+//
+// DV Use Case:
+//   Appends an integrity check (CRC/FCS/parity) on TX encode and verifies/
+//   strips it on RX decode, catching single- or multi-bit wire corruptions.
 //------------------------------------------------------------------------------
 `ifndef CHECKSUM_DECORATOR_SV
 `define CHECKSUM_DECORATOR_SV
@@ -15,6 +17,7 @@ class checksum_decorator extends codec_decorator_base;
     super.new(name);
   endfunction
 
+  // Simple rotate-and-XOR byte checksum over data[0 .. len-1]
   protected static function byte unsigned calc_chk(input byte unsigned data[], input int unsigned len);
     byte unsigned acc = 8'hA5;
     for (int unsigned i = 0; i < len; i++) begin
@@ -30,6 +33,7 @@ class checksum_decorator extends codec_decorator_base;
     byte unsigned mid[];
     int unsigned  n;
     if (inner == null) `uvm_fatal("CHK_DEC", "inner codec is null")
+    // Encode inner layers first, then append checksum over their output
     inner.encode(in_bytes, mid);
     n         = mid.size();
     out_bytes = new[n + 1];
@@ -45,6 +49,7 @@ class checksum_decorator extends codec_decorator_base;
     byte unsigned expected_chk;
     if (inner == null) `uvm_fatal("CHK_DEC", "inner codec is null")
     if (in_bytes.size() < 1) return 1'b0;
+    // Verify trailing checksum before forwarding stripped payload inward
     expected_chk = calc_chk(in_bytes, in_bytes.size() - 1);
     if (in_bytes[in_bytes.size() - 1] !== expected_chk) begin
       return 1'b0;
