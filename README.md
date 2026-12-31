@@ -17,6 +17,7 @@ SystemVerilog / UVM 1.2 Verification IP and block-level testbenches integrated w
 | `ahb_lite_tesetbench` | AMBA 3 AHB-Lite UVM master/slave testbench skeleton | `ahb_base_test` | SV++ PASS · svlang 0/0/0 |
 | `spi_testbench` | SPI UVM master + reactive slave testbench (`write`, `write_read`) | `spi_write_read_test` | SV++ PASS · svlang 0/0/0 |
 | `register_layer` | UVM RAL frontdoor register write/readback testbench + DUT | `test` | SV++ PASS · svlang 0/0/0 |
+| `design_patterns` | 6 Structural & Behavioral UVM design patterns (Strategy, State, Decorator, Chain of Responsibility, Mediator, Specification) | `run.py` (6 tests) | SV++ PASS · svlang 0/0/0 |
 | `uart_testbench` | Wishbone UART 16550 UVM testbench (bring your own `uart_rtl/`) | `uart_test_txrx` | RTL gitignored |
 
 ## Quick Start (SV++ & svlang)

@@ -37,6 +37,60 @@
       "include_dirs": ["$UVM_HOME"],
       "defines": ["UVM_NO_DPI"],
       "preset": "default"
+    },
+    "dv:pattern_strategy": {
+      "kind": "dv",
+      "top": "top",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["design_patterns/01_strategy/filelist.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
+    },
+    "dv:pattern_state": {
+      "kind": "dv",
+      "top": "top",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["design_patterns/02_state/filelist.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
+    },
+    "dv:pattern_decorator": {
+      "kind": "dv",
+      "top": "top",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["design_patterns/03_decorator/filelist.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
+    },
+    "dv:pattern_cor": {
+      "kind": "dv",
+      "top": "top",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["design_patterns/04_chain_of_responsibility/filelist.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
+    },
+    "dv:pattern_mediator": {
+      "kind": "dv",
+      "top": "top",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["design_patterns/05_mediator/filelist.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
+    },
+    "dv:pattern_specification": {
+      "kind": "dv",
+      "top": "top",
+      "sources": ["$UVM_HOME/uvm_pkg.sv"],
+      "filelists": ["design_patterns/06_specification/filelist.f"],
+      "include_dirs": ["$UVM_HOME"],
+      "defines": ["UVM_NO_DPI"],
+      "preset": "default"
     }
   }
 }

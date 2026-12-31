@@ -49,6 +49,10 @@ jobs:
         working-directory: register_layer
         run: svlang lint --no-config --strict-waivers --conformance --sarif "$GITHUB_WORKSPACE/register_layer.sarif" -I "$UVM_HOME" -D UVM_NO_DPI "$UVM_HOME/uvm_pkg.sv" -F reg_svpp.f -top top
 
+      - name: Lint design_patterns (6 patterns)
+        working-directory: design_patterns
+        run: python3 run.py --lint
+
       - name: Upload SARIF to GitHub Code Scanning
         if: always()
         uses: github/codeql-action/upload-sarif@v3

@@ -41,3 +41,7 @@ jobs:
       - name: Run register_layer (UVM RAL test)
         working-directory: register_layer
         run: python3 run.py -t test
+
+      - name: Run design_patterns (6 UVM design pattern tests)
+        working-directory: design_patterns
+        run: python3 run.py
